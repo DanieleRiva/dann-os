@@ -65,6 +65,8 @@ export class Engine {
     }
 
     public toggleDoor(side: 'left' | 'right') {
+        if (this.animator.isAnimationPlaying(side === 'left' ? "lDoor" : "rDoor")) return;
+
         side === 'left' ?
             this.lDoor = !this.lDoor
             :
@@ -78,6 +80,7 @@ export class Engine {
             false,
             side === 'left' ? -0.5 : 0.5
         );
+
     }
 
     public toggleLight(side: 'left' | 'right') {

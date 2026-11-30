@@ -29,7 +29,7 @@ const LeftDoor = ({ engine }: LeftDoorProps) => {
                 left-[6cqw]
                 z-10
                 max-w-none
-                opacity-0
+                opacity-100
             '
             draggable={false}
         />

@@ -8,6 +8,7 @@ import OfficeRightPanel from './OfficeRightPanel'
 import FreddyNose from './FreddyNose'
 import LeftDoor from './LetfDoor'
 import Fan from './Fan'
+import RightDoor from './RightDoor'
 
 interface OfficeSpaceProps {
     engine: Engine
@@ -51,6 +52,7 @@ const OfficeSpace = ({ engine }: OfficeSpaceProps) => {
             <Fan engine={engine} />
 
             <LeftDoor engine={engine} />
+            <RightDoor engine={engine} />
         </div>
     )
 }

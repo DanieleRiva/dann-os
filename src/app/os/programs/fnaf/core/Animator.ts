@@ -121,6 +121,8 @@ export class Animator {
         officeSpace.style.transform = `translateX(${this.officeCameraPos}%)`;
     }
 
+    public isAnimationPlaying(animId: animationId) { return this.ANIMATIONS[animId].isPlaying; }
+
     private animate(
         animId: animationId,
         img: HTMLImageElement,
@@ -201,9 +203,16 @@ export class Animator {
                 state.currentFrame = (newFrame) % config.frameCount;
                 img.src = `${config.path}/${state.currentFrame}.png`;
             } else {
-                if (state.currentFrame + 1 < config.frameCount) {
-                    state.currentFrame++;
-                    img.src = `${config.path}/${state.currentFrame}.png`;
+                if (!config.reverse) {
+                    if (state.currentFrame + 1 < config.frameCount) {
+                        state.currentFrame++;
+                        img.src = `${config.path}/${state.currentFrame}.png`;
+                    }
+                } else {
+                    if (state.currentFrame - 1 >= 0) {
+                        state.currentFrame--;
+                        img.src = `${config.path}/${state.currentFrame}.png`;
+                    }
                 }
             }
 
@@ -253,7 +262,7 @@ export class Animator {
         const rDoor = this.engine.sceneManager.officeElements['rDoor'];
 
         if (lDoor && this.ANIMATIONS['lDoor'].isPlaying) {
-            lDoor.style.opacity = "1";
+            // lDoor.style.opacity = "1";
             this.animateOnce(
                 'lDoor',
                 lDoor,
@@ -263,7 +272,7 @@ export class Animator {
         }
 
         if (rDoor && this.ANIMATIONS['rDoor'].isPlaying) {
-            rDoor.style.opacity = "1";
+            // rDoor.style.opacity = "1";
             this.animateOnce(
                 'rDoor',
                 rDoor,
