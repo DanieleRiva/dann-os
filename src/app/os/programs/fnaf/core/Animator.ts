@@ -197,6 +197,7 @@ export class Animator {
         if (this.timestamp - state.lastUpdateTime > msPerFrame) {
             if (config.loop) {
                 const newFrame = config.reverse ? state.currentFrame - 1 : state.currentFrame + 1;
+                console.log(newFrame);
                 state.currentFrame = (newFrame) % config.frameCount;
                 img.src = `${config.path}/${state.currentFrame}.png`;
             } else {
@@ -289,8 +290,10 @@ export class Animator {
 
         if (doorState.currentFrame === 0) {
             doorConfig.reverse = false;
+            console.log(doorConfig.reverse);
         } else if (doorState.currentFrame === doorConfig.frameCount - 1) {
             doorConfig.reverse = true;
+            console.log(doorConfig.reverse);
         }
 
         doorConfig.isPlaying = true;

@@ -23,6 +23,11 @@
                             "name": "FNAF Remake",
                             "icon": "/icons/programs/fnaf.png",
                             "appId": "fnaf"
+                        },
+                        {
+                            "name": "JingleBury",
+                            "icon": "/icons/programs/jinglebury.ico",
+                            "appId": "jinglebury"
                         }
                     ]
                 },

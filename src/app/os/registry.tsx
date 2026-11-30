@@ -5,6 +5,7 @@ import NotepadInfo from "@/app/os/programs/notepadInfo";
 import ImageViewer from "@/app/os/programs/imageViewer";
 import RPS from "./programs/rps/rps";
 import Fnaf from "./programs/fnaf/Fnaf";
+import Jinglebury from "./programs/jinglebury/Jinglebury";
 
 export const REGISTRY: Record<string, AppManifest> = {
     explorer: {
@@ -69,6 +70,15 @@ export const REGISTRY: Record<string, AppManifest> = {
         name: "Five Nights at Freddy's Remake",
         icon: "/icons/programs/fnaf.png",
         component: Fnaf,
+        singleton: true,
+        defaultSize: { width: 750, height: 600 }
+    },
+
+    jinglebury: {
+        appId: "jinglebury",
+        name: "JingleBury",
+        icon: "/icons/programs/fnaf.png",
+        component: Jinglebury,
         singleton: true,
         defaultSize: { width: 750, height: 600 }
     }
