@@ -17,9 +17,10 @@ interface animationConfig {
 }
 
 export class Animator {
-    private readonly DELTA_TIME = 0.16;
+    private deltaTime = 0.16;
     private readonly MOUSE_LOOK_OFFSET = 0.40;
-    private readonly MOUSE_LOOK_SPEED = 6;
+    private readonly MOUSE_LOOK_SPEED = 25;
+    private currentFps = 0;
 
     private officeCameraPos: number = 0;
 
@@ -27,6 +28,7 @@ export class Animator {
     private loopId: number = 0;
 
     private timestamp: number = 0;
+    private lastUpdateTime: number = 0;
 
     private readonly ANIMATIONS: Record<animationId, animationConfig> = {
         'freddy-menu': {
@@ -85,8 +87,17 @@ export class Animator {
         this.loopId = requestAnimationFrame(this.loop);
     }
 
+    public getCurrentFps() { return Math.round(this.currentFps); }
+
     private loop = (timestamp: number) => {
+        if (this.lastUpdateTime === 0) this.lastUpdateTime = timestamp;
+        this.deltaTime = (timestamp - this.lastUpdateTime) / 1000;
+        this.lastUpdateTime = this.timestamp;
+
         this.timestamp = timestamp;
+
+        this.currentFps = 1 / this.deltaTime;
+
         this.mousePan();
         this.animateMenu();
         this.animateFan();
@@ -101,13 +112,13 @@ export class Animator {
         if (this.engine.mouseX < this.MOUSE_LOOK_OFFSET) {
             const panSpeedMultiplier = (this.MOUSE_LOOK_OFFSET - this.engine.mouseX) / this.MOUSE_LOOK_OFFSET;
 
-            this.officeCameraPos += this.MOUSE_LOOK_SPEED * panSpeedMultiplier * this.DELTA_TIME;
+            this.officeCameraPos += this.MOUSE_LOOK_SPEED * panSpeedMultiplier * this.deltaTime;
 
         } else if (this.engine.mouseX > 1 - this.MOUSE_LOOK_OFFSET) {
             const rightBoundary = 1 - this.MOUSE_LOOK_OFFSET;
             const panSpeedMultiplier = (this.engine.mouseX - rightBoundary) / this.MOUSE_LOOK_OFFSET;
 
-            this.officeCameraPos -= this.MOUSE_LOOK_SPEED * panSpeedMultiplier * this.DELTA_TIME;
+            this.officeCameraPos -= this.MOUSE_LOOK_SPEED * panSpeedMultiplier * this.deltaTime;
         }
 
         this.officeCameraPos = Math.max(-25, Math.min(this.officeCameraPos, 0));
@@ -325,12 +336,13 @@ export class Animator {
 
             if (office.getAttribute('src') !== src) {
                 office.src = src;
-                return;
             }
+
+            return;
         }
 
         const animId = this.engine.lLight ? 'lLight' : 'rLight';
-        const fps = 15;
+        const fps = 16;
 
         const state = this.animStates[animId];
         const msPerFrame = 1000 / fps;
@@ -339,9 +351,13 @@ export class Animator {
             const rng = Math.random();
 
             if (rng <= 0.85) {
-                office.src = src;
+                if (office.getAttribute('src') !== src) {
+                    office.src = src;
+                }
             } else {
-                office.src = '/programs/fnaf/office/officeInside/126.png';
+                if (office.getAttribute('src') !== '/programs/fnaf/office/officeInside/126.png') {
+                    office.src = '/programs/fnaf/office/officeInside/126.png';
+                }
             }
 
             state.lastUpdateTime = this.timestamp;

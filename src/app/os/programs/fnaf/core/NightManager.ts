@@ -68,7 +68,11 @@ export class NightManager {
 
         if (this.isRunning) {
             this.loopId = requestAnimationFrame(this.loop);
-            this.engine.sceneManager.updateDebugUI(this.time, this.secondsPerHour);
+            this.engine.sceneManager.updateDebugUI(
+                this.time,
+                this.secondsPerHour,
+                this.engine.animator.getCurrentFps()
+            );
         }
     }
 

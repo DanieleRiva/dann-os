@@ -40,7 +40,7 @@ const OfficeSpace = ({ engine }: OfficeSpaceProps) => {
     return (
         <div
             ref={localRef}
-            className='relative w-full h-full'
+            className='relative w-full h-full will-change-transform'
         >
             <Office engine={engine} />
 

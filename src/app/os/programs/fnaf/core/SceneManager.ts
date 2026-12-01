@@ -188,12 +188,13 @@ export class SceneManager {
         }
     }
 
-    public updateDebugUI(time: number, secondsPerHour: number) {
+    public updateDebugUI(time: number, secondsPerHour: number, fps: number) {
         const debugUI = this.officeElements['debugUI'];
 
         if (debugUI) {
             if (this.engine.debug) {
                 debugUI.innerHTML = `
+                    <span>${fps} FPS</span>
                     <span>Time: ${time.toFixed(2)}s</span>
                     <span>Seconds per Hour: ${secondsPerHour}s</span>
                     <span>lDoor: ${this.engine.lDoor} / lLight: ${this.engine.lLight}</span>

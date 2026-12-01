@@ -24,6 +24,7 @@ const FreddyNose = ({ engine }: FreddyNoseProps) => {
                 left-[52.2%]
                 cursor-pointer
                 opacity-0
+                will-change-transform
             '
         >
             🐻

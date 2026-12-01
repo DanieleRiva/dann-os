@@ -30,6 +30,7 @@ const Fan = ({ engine }: FanProps) => {
                 object-contain
                 left-[60.9cqw]
                 top-[23.7cqw]
+                will-change-transform
             '
             draggable={false}
         />

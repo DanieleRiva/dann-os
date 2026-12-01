@@ -30,6 +30,7 @@ const RightDoor = ({ engine }: RightDoorProps) => {
                 z-10
                 max-w-none
                 opacity-100
+                will-change-transform
             '
             draggable={false}
         />

@@ -29,6 +29,7 @@ const Office = ({ engine }: OfficeProps) => {
                 absolute 
                 h-full
                 max-w-none
+                will-change-transform
             '
             draggable={false}
         />

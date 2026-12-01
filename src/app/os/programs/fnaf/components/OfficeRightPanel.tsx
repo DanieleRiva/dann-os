@@ -35,6 +35,7 @@ const OfficeRightPanel = ({ engine }: OfficeProps) => {
                 left-[116%]
                 h-[45%]
                 z-20
+                will-change-transform
             '
         >
             <img
