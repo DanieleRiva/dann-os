@@ -35,11 +35,12 @@ const Fnaf = ({ instance }: { instance: WindowInstance }) => {
             id={instance.instanceId}
             title={instance.title}
             icon={instance.icon}
-            openMaximized
+            // openMaximized
             minWidth="650px"
-            minHeight="450px"
-            canResize={true}
+            minHeight="410px"
+            canResize={false}
             canMinimize={true}
+            openFullscreen
         >
             <div
                 className='

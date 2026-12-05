@@ -32,7 +32,8 @@ interface OfficeSceneElements {
     rDoor: HTMLImageElement | null;
     rLight: HTMLImageElement | null;
     hourUI: HTMLSpanElement | null;
-    powerUI: HTMLDivElement | null;
+    powerLeftUI: HTMLSpanElement | null;
+    powerUsageUI: HTMLImageElement | null;
     debugUI: HTMLDivElement | null;
 }
 
@@ -78,7 +79,8 @@ export class SceneManager {
         rLight: null,
         hourUI: null,
         debugUI: null,
-        powerUI: null
+        powerLeftUI: null,
+        powerUsageUI: null
     };
 
     public getScene() {
@@ -172,23 +174,25 @@ export class SceneManager {
         }
     }
 
-    public updateOfficeUI(
-        hour: number,
-        usage: number,
-        power: number,
-        time: number,
-        secondsPerHour: number
-    ) {
+    public updateOfficeHourUI(hour: number) {
         if (this.officeElements['hourUI']) {
             this.officeElements['hourUI'].innerText = hour + " AM";
         }
+    }
 
-        if (this.officeElements['powerUI']) {
-
+    public updateOfficePowerUI(
+        usage: number,
+        power: number,
+    ) {
+        if (this.officeElements['powerLeftUI']) {
         }
     }
 
-    public updateDebugUI(time: number, secondsPerHour: number, fps: number) {
+    public updateDebugUI(
+        time: number,
+        secondsPerHour: number,
+        fps: number
+    ) {
         const debugUI = this.officeElements['debugUI'];
 
         if (debugUI) {

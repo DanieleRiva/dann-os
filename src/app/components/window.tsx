@@ -56,7 +56,7 @@ const Window = ({
     const [lastWindowState, setLastWindowState] = useState<{ width: number, height: number, x: number, y: number } | null>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [isResizing, setIsResizing] = useState(false);
-    const snapRange = 64;
+    const snapRange = 24;
 
     const initialWidth = windowSizes[id]?.width ?? parseInt(width);
     const initialHeight = windowSizes[id]?.height ?? parseInt(height);
@@ -89,8 +89,20 @@ const Window = ({
             });
 
             toggleMaximize();
+        } else if (isMounted && openFullscreen) {
+            if (isFullscreen())
+                return;
+
+            setLastWindowState({
+                width: parseInt(width),
+                height: parseInt(height),
+                x: (window.innerWidth / 2) - (parseInt(width) / 2),
+                y: (window.innerHeight / 2) - (parseInt(height) / 2)
+            });
+
+            toggleFullscreen();
         }
-    }, [isMounted, openMaximized]);
+    }, [isMounted, openMaximized, openFullscreen]);
 
 
     if (!isMounted) return null;
@@ -122,11 +134,51 @@ const Window = ({
                 y: currentY,
                 width: currentWidth,
                 height: currentHeight,
-            })
+            });
 
             setWindowSize(
                 id,
                 { width: window.innerWidth, height: window.innerHeight - 64 }
+            );
+
+            setWindowPosition(
+                id,
+                { x: 0, y: 0 }
+            );
+        } else if (lastWindowState) {
+            setWindowSize(
+                id,
+                { width: lastWindowState.width, height: lastWindowState.height }
+            );
+
+            setWindowPosition(
+                id,
+                { x: lastWindowState.x, y: lastWindowState.y }
+            );
+        }
+    }
+
+    const isFullscreen = () => {
+        if (currentWidth === window.innerWidth &&
+            currentHeight === window.innerHeight &&
+            currentX === 0 &&
+            currentY === 0
+        ) return true;
+        return false;
+    }
+
+    function toggleFullscreen() {
+        if (!isFullscreen()) {
+            setLastWindowState({
+                x: currentX,
+                y: currentY,
+                width: currentWidth,
+                height: currentHeight,
+            });
+
+            setWindowSize(
+                id,
+                { width: window.innerWidth, height: window.innerHeight }
             );
 
             setWindowPosition(
@@ -202,7 +254,7 @@ const Window = ({
                 const cursorX = mouseEvent.clientX;
                 const cursorY = mouseEvent.clientY;
                 const screenW = window.innerWidth;
-                const screenH = window.innerHeight - 64;
+                const screenH = !isFullscreen() ? window.innerHeight - 64 : window.innerHeight;
 
                 if (cursorX <= snapRange) {
                     snap("left", screenW, screenH);
@@ -238,18 +290,21 @@ const Window = ({
                     (focusedWindow === id) && "aero-shadow",
                     !isMinimized ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-95 pointer-events-none",
                     !isDragging && !isResizing ? "transition-all" : "transition-opacity",
-                    isMaximized() && "!rounded-none !border-none"
+                    isMaximized() && "!rounded-none !border-none",
+                    isFullscreen() ? "!z-50" : ""
                 )
             }
         >
             <div className={clsx(
-                'flex flex-col w-full h-full bg-blur bg-blur-texture px-2 pb-2 select-none',
-                isMaximized() ? "" : "rounded-lg"
+                'flex flex-col w-full h-full select-none',
+                !isMaximized() ? "rounded-lg" : "",
+                !isFullscreen() ? "px-2 pb-2 bg-blur bg-blur-texture" : ""
             )}>
                 <div
                     className={clsx(
-                        "h-10 flex items-center justify-between select-none w-full z-20 window-drag-handle",
-                        !isDragging ? "cursor-grab" : "cursor-grabbing"
+                        "h-10 items-center justify-between select-none w-full z-20 window-drag-handle",
+                        !isDragging ? "cursor-grab" : "cursor-grabbing",
+                        !isFullscreen() ? "flex" : "hidden"
                     )}
                     onDoubleClick={() => { canResize && toggleMaximize() }}
                 >

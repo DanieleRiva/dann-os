@@ -93,12 +93,8 @@ export class NightManager {
         this.setHour((this.hour === 12 ? 1 : this.hour + 1) as hour);
         this.updateAiHourly();
 
-        this.engine.sceneManager.updateOfficeUI(
-            this.getHour(),
-            this.usage,
-            this.power,
-            this.time,
-            this.secondsPerHour
+        this.engine.sceneManager.updateOfficeHourUI(
+            this.getHour()
         );
 
         if (this.getHour() > 5) {
