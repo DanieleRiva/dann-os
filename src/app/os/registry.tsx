@@ -5,7 +5,7 @@ import NotepadInfo from "@/app/os/programs/notepadInfo";
 import ImageViewer from "@/app/os/programs/imageViewer";
 import RPS from "./programs/rps/rps";
 import Fnaf from "./programs/fnaf/Fnaf";
-import Jinglebury from "./programs/jinglebury/Jinglebury";
+import Wordle from "./programs/worlde/Worlde";
 
 export const REGISTRY: Record<string, AppManifest> = {
     explorer: {
@@ -74,11 +74,11 @@ export const REGISTRY: Record<string, AppManifest> = {
         defaultSize: { width: 750, height: 600 }
     },
 
-    jinglebury: {
-        appId: "jinglebury",
-        name: "JingleBury",
-        icon: "/icons/programs/fnaf.png",
-        component: Jinglebury,
+    wordle: {
+        appId: "wordle",
+        name: "Wordle",
+        icon: "/icons/programs/wordle.webp",
+        component: Wordle,
         singleton: true,
         defaultSize: { width: 750, height: 600 }
     }

@@ -25,9 +25,9 @@
                             "appId": "fnaf"
                         },
                         {
-                            "name": "JingleBury",
-                            "icon": "/icons/programs/jinglebury.ico",
-                            "appId": "jinglebury"
+                            "name": "Wordle",
+                            "icon": "/icons/programs/wordle.webp",
+                            "appId": "wordle"
                         }
                     ]
                 },
