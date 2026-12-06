@@ -1,7 +1,7 @@
 "use client"
 
 import { useWindowStore } from '@/store/useWindowStore';
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { clsx } from 'clsx';
 import { Rnd } from 'react-rnd';
 
@@ -34,7 +34,7 @@ const Window = ({
     openFullscreen,
     canResize = true,
     canMinimize = true,
-    canFullscreen = true,
+    canFullscreen = false,
     className,
     children
 }: WindowProps) => {
@@ -56,10 +56,17 @@ const Window = ({
     const [lastWindowState, setLastWindowState] = useState<{ width: number, height: number, x: number, y: number } | null>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [isResizing, setIsResizing] = useState(false);
+    const initialWindowStateApplied = useRef(false);
     const snapRange = 24;
 
     const initialWidth = windowSizes[id]?.width ?? parseInt(width);
     const initialHeight = windowSizes[id]?.height ?? parseInt(height);
+
+    const currentWidth = windowSizes[id]?.width ?? parseInt(width);
+    const currentHeight = windowSizes[id]?.height ?? parseInt(height);
+
+    const currentX = windowPositions[id]?.x ?? (typeof window !== "undefined" ? (window.innerWidth / 2) - (currentWidth / 2) : 0);
+    const currentY = windowPositions[id]?.y ?? (typeof window !== "undefined" ? (window.innerHeight / 2) - (currentHeight / 2) : 0);
 
     const initialX = windowPositions[id]?.x ?? (
         typeof window !== "undefined"
@@ -72,14 +79,19 @@ const Window = ({
             : null
     )
 
+    const exitFromFullscreen = (event: KeyboardEvent) => {
+        if (event.key === 'Escape' && isFullscreen()) {
+            toggleFullscreen();
+        }
+    }
+
     useEffect(() => {
         setIsMounted(true);
     }, []);
 
     useEffect(() => {
-        if (isMounted && openMaximized) {
-            if (isMaximized())
-                return;
+        if (isMounted && openMaximized && !isMaximized() && !initialWindowStateApplied.current) {
+            initialWindowStateApplied.current = true;
 
             setLastWindowState({
                 width: parseInt(width),
@@ -89,9 +101,8 @@ const Window = ({
             });
 
             toggleMaximize();
-        } else if (isMounted && openFullscreen) {
-            if (isFullscreen())
-                return;
+        } else if (isMounted && openFullscreen && !isFullscreen() && !initialWindowStateApplied.current) {
+            initialWindowStateApplied.current = true;
 
             setLastWindowState({
                 width: parseInt(width),
@@ -102,17 +113,12 @@ const Window = ({
 
             toggleFullscreen();
         }
-    }, [isMounted, openMaximized, openFullscreen]);
 
+        window.addEventListener("keydown", exitFromFullscreen);
+        return () => window.removeEventListener("keydown", exitFromFullscreen);
+    }, [isMounted, openMaximized, openFullscreen, currentWidth, currentHeight, currentX, currentY, lastWindowState]);
 
     if (!isMounted) return null;
-
-
-    const currentWidth = windowSizes[id]?.width ?? parseInt(width);
-    const currentHeight = windowSizes[id]?.height ?? parseInt(height);
-
-    const currentX = windowPositions[id]?.x ?? (typeof window !== "undefined" ? (window.innerWidth / 2) - (currentWidth / 2) : 0);
-    const currentY = windowPositions[id]?.y ?? (typeof window !== "undefined" ? (window.innerHeight / 2) - (currentHeight / 2) : 0);
 
     const isFocused = focusedWindow === id;
     const isMinimized = minimizedWindows.includes(id);
@@ -286,12 +292,12 @@ const Window = ({
             className={
                 clsx(
                     "absolute flex flex-col",
-                    "rounded-lg border border-white/40",
+                    "rounded-lg",
                     (focusedWindow === id) && "aero-shadow",
                     !isMinimized ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-95 pointer-events-none",
                     !isDragging && !isResizing ? "transition-all" : "transition-opacity",
                     isMaximized() && "!rounded-none !border-none",
-                    isFullscreen() ? "!z-50" : ""
+                    !isFullscreen() ? "border border-white/40" : "!z-40"
                 )
             }
         >
@@ -319,7 +325,9 @@ const Window = ({
                     >
                         {canMinimize && <button
                             onClick={() => minimizeWindow(id)}
-                            className="w-10 h-7 flex justify-center items-center hover:bg-white/20 hover:backdrop-brightness-125 transition-colors group rounded-bl-md border-l-2 border-b-2 border-r-1 border-white/10 cursor-pointer">
+                            className="w-10 h-7 flex justify-center items-center hover:bg-white/20 hover:backdrop-brightness-125 transition-colors group rounded-bl-md border-l-2 border-b-2 border-r-1 border-white/10 cursor-pointer"
+                            title='Minimize'
+                            >
 
                             <div className="w-2.5 h-0.5 bg-white/90 mt-0.5 shadow-sm group-hover:bg-white"></div>
                         </button>}
@@ -329,10 +337,23 @@ const Window = ({
                             className={clsx(
                                 "w-10 h-7 flex items-center justify-center hover:bg-white/20 hover:backdrop-brightness-125 transition-colors group border-b-2 border-x-1 border-white/10 cursor-pointer",
                                 canMinimize ? "" : "rounded-bl-md")
-                            }>
+                            }
+                            title='Maximize'
+                            >
                             <div className="w-2.5 h-2.5 border-[1.5px] border-white/90 shadow-sm group-hover:border-white">
                                 <div className="border-t-[1.5px] border-white/90 w-full opacity-60"></div>
                             </div>
+                        </button>}
+
+                        {canFullscreen && <button
+                            onClick={() => toggleFullscreen()}
+                            className={clsx(
+                                "w-10 h-7 flex items-center justify-center hover:bg-white/20 hover:backdrop-brightness-125 transition-colors group border-b-2 border-x-1 border-white/10 cursor-pointer",
+                                canMinimize ? "" : "rounded-bl-md")
+                            }
+                            title='Fullscreen'
+                            >
+                            ✥
                         </button>}
 
                         <button
@@ -340,7 +361,9 @@ const Window = ({
                             className={clsx(
                                 "w-14 h-7 flex items-center justify-center hover:bg-red-500/90 transition-colors group rounded-br-md border-l-1 border-b-2 border-r-2 border-white/10 cursor-pointer",
                                 (!canResize && !canMinimize) && "rounded-bl-md")
-                            }>
+                            }
+                            title='Close'
+                            >
                             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M1 1L9 9M9 1L1 9" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
                             </svg>
@@ -352,8 +375,6 @@ const Window = ({
                     "flex-1 w-full h-full relative overflow-hidden bg-white text-black",
                     className
                 )}>
-                    <div className="absolute top-0 left-0 w-full h-[1px] bg-white/50 z-10"></div>
-
                     <div className="w-full h-full">
                         {children}
                     </div>
