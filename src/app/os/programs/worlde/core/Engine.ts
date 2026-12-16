@@ -25,6 +25,11 @@ export class Engine {
     private lang: lang;
     private word: string;
 
+    public getLetters() { return this.letters; }
+    public getAttempts() { return this.attempts; }
+    public getDifficulty() { return this.difficulty; }
+    public getLanguage() { return this.lang; }
+
     public constructor() {
         this.sceneManager = new SceneManager(this);
         this.difficulty = 3;
@@ -70,7 +75,5 @@ export class Engine {
         }
     }
 
-    public destroy() {
-
-    }
+    public destroy() { }
 }
