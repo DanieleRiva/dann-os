@@ -191,6 +191,8 @@ const Window = ({
                 id,
                 { x: 0, y: 0 }
             );
+
+            alert("Press ESC to leave fullscreen mode.")
         } else if (lastWindowState) {
             setWindowSize(
                 id,
