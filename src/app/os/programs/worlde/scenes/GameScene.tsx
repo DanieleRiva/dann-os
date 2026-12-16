@@ -37,7 +37,7 @@ const GameScene = ({ engine }: GameSceneProps) => {
                 {Array.from({ length: cols * rows }).map((_, i) => (
                     <div
                         key={i}
-                        className="aspect-square border border-gray-500"
+                        className="aspect-square border-2 border-[var(--wordle-gray)]"
                     />
                 ))}
             </div>

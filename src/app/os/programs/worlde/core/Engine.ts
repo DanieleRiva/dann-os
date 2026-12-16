@@ -34,7 +34,7 @@ export class Engine {
         this.sceneManager = new SceneManager(this);
         this.difficulty = 3;
         this.letters = 5;
-        this.attempts = this.letters - 1;
+        this.attempts = this.letters + 1;
         this.lang = 'en';
 
         this.word = '';
@@ -50,7 +50,7 @@ export class Engine {
         if (letters < 4 || letters > 10) return false;
 
         this.letters = letters;
-        this.attempts = this.letters - 1;
+        this.attempts = this.letters + 1;
     }
 
     public async startGame(lang: lang) {
