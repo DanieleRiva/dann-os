@@ -3,13 +3,18 @@ import { WindowInstance } from "@/app/utils/interfaces"
 import { useEffect, useState } from "react"
 import { Engine } from './core/Engine'
 import clsx from 'clsx';
+import { SceneId } from './core/SceneManager';
 
 const Wordle = ({ instance }: { instance: WindowInstance }) => {
     const [engine, setEngine] = useState<Engine>();
+    const [currentSceneId, setCurrentSceneId] = useState<SceneId>('menu');
 
     useEffect(() => {
         const engine = new Engine();
         setEngine(engine);
+        engine.sceneManager.onSceneChange = (newScene) => {
+            setCurrentSceneId(newScene);
+        };
 
         return (() => {
             engine.destroy();
@@ -27,8 +32,8 @@ const Wordle = ({ instance }: { instance: WindowInstance }) => {
             icon={instance.icon}
             minWidth="500px"
             minHeight="450px"
-            width="500px"
-            height="450px"
+            width="750px"
+            height="600px"
             canResize
             canMinimize
             canFullscreen

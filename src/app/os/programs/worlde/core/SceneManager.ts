@@ -2,7 +2,7 @@ import GameScene from "../scenes/GameScene";
 import MenuScene from "../scenes/MenuScene";
 import { Engine } from "./Engine";
 
-type SceneId =
+export type SceneId =
     'menu'
     | 'game';
 
@@ -23,7 +23,10 @@ export class SceneManager {
     public onSceneChange?: ((newScene: SceneId) => void) | null = null;
 
     public changeScene(sceneId: SceneId) {
+        console.log('bruhhhh');
         this.currentScene = sceneId;
+        console.log(this.currentScene);
+        console.log(sceneId);
 
         if (this.onSceneChange) {
             this.onSceneChange(this.currentScene);

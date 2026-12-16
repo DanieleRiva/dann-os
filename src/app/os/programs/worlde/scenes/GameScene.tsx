@@ -2,7 +2,9 @@ import React from 'react'
 
 const GameScene = () => {
     return (
-        <div>GameScene</div>
+        <div>
+            
+        </div>
     )
 }
 

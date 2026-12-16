@@ -13,6 +13,24 @@
 	--font-mono: var(--font-geist-mono);
 
 	--font-volter: "Volter", sans-serif;
+
+	--animate-hover-shine: hover-shine 1s ease 1;
+
+	@keyframes hover-shine {
+		from {
+			transform: translateX(-100%) skewX(-20deg);
+		}
+
+		to {
+			transform: translateX(220%) skewX(-20deg);
+		}
+	}
+	
+	--wordle-bg: #121213;
+	--wordle-text: #ffffff;
+	--wordle-gray:#3a3a3c;
+	--wordle-yellow:#b59f3b;
+	--wordle-green:#538d4e;
 }
 
 @font-face {
