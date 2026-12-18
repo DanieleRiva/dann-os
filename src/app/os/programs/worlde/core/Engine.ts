@@ -6,9 +6,14 @@ type color =
     | 'grayColor'
     | 'yellowColor'
     | 'greenColor';
+
 export type lang =
     'en'
     | 'it';
+
+export type wordError =
+    'short'
+    | 'notFound';
 
 export const KEYS = [
     'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
@@ -33,7 +38,7 @@ export class Engine {
     private letters: number;
     private attempts: number;
     private lang: lang;
-    private word: string;
+    private hiddenWord: string;
     private words: string[];
 
     public getLetters() { return this.letters; }
@@ -48,7 +53,7 @@ export class Engine {
         this.attempts = this.letters + 1;
         this.lang = 'en';
 
-        this.word = '';
+        this.hiddenWord = '';
         this.words = [];
     }
 
@@ -71,8 +76,8 @@ export class Engine {
     public async startGame(lang: lang) {
         this.lang = lang;
         this.words = await this.fetchWordsDatabase();
-        this.word = await this.fetchRandomWord();
-        console.log(this.word);
+        this.hiddenWord = await this.fetchRandomWord();
+        console.log(this.hiddenWord);
         this.keys = {};
 
         if (this.words)
@@ -108,8 +113,15 @@ export class Engine {
         }
     }
 
-    public checkCurrentString() {
+    public checkCurrentString(currentString: string): wordError | null {
+        console.log(currentString);
 
+        if (currentString.length < this.hiddenWord.length) return 'short';
+        if (!this.words.includes(currentString)) return 'notFound';
+
+        
+
+        return null;
     }
 
     public destroy() { }
