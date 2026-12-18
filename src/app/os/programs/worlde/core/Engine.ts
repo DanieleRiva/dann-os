@@ -10,6 +10,15 @@ export type lang =
     'en'
     | 'it';
 
+export const KEYS = [
+    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
+    'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+    'ENTER', 'BACKSPACE',
+] as const;
+export type KEY = typeof KEYS[number];
+
+export type LetterStatus = 'absent' | 'present' | 'correct';
+
 export class Engine {
     public colors: Record<color, string> = {
         'backgroundColor': 'bg-[#121213]',
@@ -18,12 +27,14 @@ export class Engine {
         'yellowColor': 'bg-[#b59f3b]',
         'greenColor': 'bg-[#538d4e]',
     }
+    public keys: Partial<Record<KEY, LetterStatus>> = {}
     public sceneManager: SceneManager;
     private difficulty: number;
     private letters: number;
     private attempts: number;
     private lang: lang;
     private word: string;
+    private words: string[];
 
     public getLetters() { return this.letters; }
     public getAttempts() { return this.attempts; }
@@ -38,6 +49,10 @@ export class Engine {
         this.lang = 'en';
 
         this.word = '';
+        this.words = [];
+    }
+
+    public init() {
     }
 
     public setDifficulty(difficulty: number) {
@@ -55,24 +70,46 @@ export class Engine {
 
     public async startGame(lang: lang) {
         this.lang = lang;
-        this.sceneManager.changeScene('game');
-
+        this.words = await this.fetchWordsDatabase();
         this.word = await this.fetchRandomWord();
         console.log(this.word);
+        this.keys = {};
 
+        if (this.words)
+            this.sceneManager.changeScene('game');
+    }
+
+    private async fetchWordsDatabase() {
+        try {
+            const response = await fetch(
+                `/programs/wordle/words/${this.lang}-${this.letters}.json`
+            );
+            if (!response.ok) return false;
+
+            return await response.json();
+        } catch (error) {
+            return error;
+        }
     }
 
     private async fetchRandomWord() {
         try {
             const response = await fetch(
-                `https://random-word-api.herokuapp.com/word?length=${this.letters}&lang=${this.lang}&diff=${this.difficulty}`
+                `/programs/wordle/words/${this.lang}-${this.letters}-levels.json`
             );
+            if (!response.ok) return false;
 
-            const word = await response.json();
-            return word[0];
+            let words = await response.json();
+            words = words[this.difficulty];
+
+            return words[Math.floor(Math.random() * words.length)];
         } catch (error) {
             return error;
         }
+    }
+
+    public checkCurrentString() {
+
     }
 
     public destroy() { }

@@ -12,6 +12,7 @@ const Wordle = ({ instance }: { instance: WindowInstance }) => {
     useEffect(() => {
         const engine = new Engine();
         setEngine(engine);
+        engine.init();
         engine.sceneManager.onSceneChange = (newScene) => {
             setCurrentSceneId(newScene);
         };
