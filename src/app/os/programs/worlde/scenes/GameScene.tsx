@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Engine, KEY, KEYS } from '../core/Engine'
+import { Engine, KEY, KEYS, LetterStatus } from '../core/Engine'
 import Keyboard from '../components/Keyboard'
 
 interface GameSceneProps {
@@ -12,8 +12,8 @@ const GameScene = ({ engine }: GameSceneProps) => {
     const isKey = (k: string): k is KEY => (KEYS as readonly string[]).includes(k)
 
     const [currentString, setCurrentString] = useState("");
-    const [canType, setCanType] = useState(true);
     const [toast, setToast] = useState<string | null>("");
+    const [results, setResults] = useState<LetterStatus[][]>([]);
 
     const keyDown = (e: KeyboardEvent) => {
         handleKey(e.key.toUpperCase().toString());
@@ -23,13 +23,15 @@ const GameScene = ({ engine }: GameSceneProps) => {
         if (!isKey(key)) return;
 
         if (key === 'ENTER') {
-            setCanType(false);
             const result = engine.checkCurrentString(currentString);
 
-            console.log(result);
-            if (result === 'notFound') setToast("Not in word list!");
-            if (result === 'short') setToast("Not enough letters!");
-
+            if (typeof result === 'string') {
+                if (result === 'notFound') setToast("Not in word list!");
+                if (result === 'short') setToast("Not enough letters!");
+            } else {
+                setResults((prev) => [...prev, result]);
+                console.log(result);
+            }
         } else if (key === 'BACKSPACE') {
             setCurrentString((prev) => prev.substring(0, prev.length - 1));
         } else if (currentString.length < engine.getLetters()) {
@@ -46,6 +48,7 @@ const GameScene = ({ engine }: GameSceneProps) => {
     useEffect(() => {
         if (!toast) return;
         const timer = setTimeout(() => setToast(null), 3000);
+        
         return () => clearTimeout(timer);
     }, [toast]);
 

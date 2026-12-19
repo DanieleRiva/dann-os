@@ -1,17 +1,17 @@
 import { SceneManager } from "./SceneManager";
 
-type color =
+type Color =
     'backgroundColor'
     | 'textColor'
     | 'grayColor'
     | 'yellowColor'
     | 'greenColor';
 
-export type lang =
+export type Lang =
     'en'
     | 'it';
 
-export type wordError =
+export type WordError =
     'short'
     | 'notFound';
 
@@ -25,7 +25,7 @@ export type KEY = typeof KEYS[number];
 export type LetterStatus = 'absent' | 'present' | 'correct';
 
 export class Engine {
-    public colors: Record<color, string> = {
+    public colors: Record<Color, string> = {
         'backgroundColor': 'bg-[#121213]',
         'textColor': 'text-[#ffffff]',
         'grayColor': 'bg-[#3a3a3c]',
@@ -37,9 +37,10 @@ export class Engine {
     private difficulty: number;
     private letters: number;
     private attempts: number;
-    private lang: lang;
+    private lang: Lang;
     private hiddenWord: string;
     private words: string[];
+    private currentWord: string;
 
     public getLetters() { return this.letters; }
     public getAttempts() { return this.attempts; }
@@ -55,6 +56,7 @@ export class Engine {
 
         this.hiddenWord = '';
         this.words = [];
+        this.currentWord = '';
     }
 
     public init() {
@@ -73,10 +75,11 @@ export class Engine {
         this.attempts = this.letters + 1;
     }
 
-    public async startGame(lang: lang) {
+    public async startGame(lang: Lang) {
         this.lang = lang;
         this.words = await this.fetchWordsDatabase();
         this.hiddenWord = await this.fetchRandomWord();
+        this.currentWord = this.hiddenWord;
         console.log(this.hiddenWord);
         this.keys = {};
 
@@ -113,15 +116,30 @@ export class Engine {
         }
     }
 
-    public checkCurrentString(currentString: string): wordError | null {
-        console.log(currentString);
+    public checkCurrentString(currentString: string): WordError | LetterStatus[] {
+        const statuses: LetterStatus[] = [];
 
-        if (currentString.length < this.hiddenWord.length) return 'short';
+        if (currentString.length < this.currentWord.length) return 'short';
         if (!this.words.includes(currentString)) return 'notFound';
 
-        
+        for (let i = 0; i < this.letters; i++) {
+            if (currentString[i] === this.currentWord[i]) {
+                statuses[i] = 'correct';
+                this.currentWord = this.currentWord.slice(0, i) + this.currentWord.slice(i + 1);
+            }
+        }
 
-        return null;
+        console.log("Wewewe: " + this.currentWord);
+
+        // for (let i = 0; i < this.letters; i++) {
+        //     if (!usedPositions.includes(i)) {
+                
+        //     }
+        // }
+
+        // console.log(statuses);
+
+        return statuses;
     }
 
     public destroy() { }

@@ -1,5 +1,5 @@
 import clsx from "clsx"
-import { Engine, lang } from "../core/Engine";
+import { Engine, Lang } from "../core/Engine";
 import Button from "../components/Button";
 import SettingsSliders from '../components/SettingsSliders';
 
@@ -8,7 +8,7 @@ interface MenuSceneProps {
 }
 
 const MenuScene = ({ engine }: MenuSceneProps) => {
-    const startGame = (lang: lang) => {
+    const startGame = (lang: Lang) => {
         engine.startGame(lang);
     }
 
