@@ -117,29 +117,60 @@ export class Engine {
     }
 
     public checkCurrentString(currentString: string): WordError | LetterStatus[] {
-        const statuses: LetterStatus[] = [];
+        const status: LetterStatus[] = [];
+        const checkedIndeces: number[] = [];
 
-        if (currentString.length < this.currentWord.length) return 'short';
+        if (currentString.length < this.hiddenWord.length) return 'short';
         if (!this.words.includes(currentString)) return 'notFound';
+
+        console.log(this.currentWord);
 
         for (let i = 0; i < this.letters; i++) {
             if (currentString[i] === this.currentWord[i]) {
-                statuses[i] = 'correct';
-                this.currentWord = this.currentWord.slice(0, i) + this.currentWord.slice(i + 1);
+                status[i] = 'correct';
+                checkedIndeces.push(i);
+
+                console.log(`Green: ${i}`);
             }
         }
 
+        console.log(this.currentWord);
+
+        console.log(checkedIndeces);
+        let counter = 0;
+        checkedIndeces.forEach((index) => {
+            index -= counter;
+            console.log(index);
+            console.log(this.currentWord);
+
+            if (index > this.currentWord.length - 1 || index < 0) return '';
+            this.currentWord = this.currentWord.slice(0, index) + this.currentWord.slice(index + 1);
+            counter--;
+        });
+
+        console.log(this.currentWord);
+        console.log('\n\n');
+
+        for (let i = 0; i < this.letters; i++) {
+            console.log(`${i} -> ${currentString[i]}`);
+            if (checkedIndeces.includes(i)) break;
+            console.log(`${i} -> ${currentString[i]}`);
+
+            if (this.currentWord.includes(currentString[i])) {
+                status[i] = 'present';
+                // checkedIndeces.push(i);
+
+                console.log(`Yellow: ${i}`);
+            }
+        }
+
+        /* checkedIndeces.forEach((index) => {
+            this.currentWord = this.removeLetter(this.currentWord, index);
+        }); */
+
         console.log("Wewewe: " + this.currentWord);
 
-        // for (let i = 0; i < this.letters; i++) {
-        //     if (!usedPositions.includes(i)) {
-                
-        //     }
-        // }
-
-        // console.log(statuses);
-
-        return statuses;
+        return status;
     }
 
     public destroy() { }

@@ -1,4 +1,3 @@
-import clsx from "clsx"
 import { Engine, Lang } from "../core/Engine";
 import Button from "../components/Button";
 import SettingsSliders from '../components/SettingsSliders';
