@@ -83,7 +83,7 @@ const GameScene = ({ engine }: GameSceneProps) => {
                 case 2:
                     setToast('Impressive!');
                     break;
-                case guesses.length:
+                case rows:
                     setToast('Phew!');
                     break;
                 default:
@@ -123,25 +123,27 @@ const GameScene = ({ engine }: GameSceneProps) => {
                 </div>
             )}
 
-            {(hasWon || hasLost) && (
-                <div
-                    className='flex flex-row gap-2 !absolute right-32 w-fit px-4 py-2 rounded-md z-40'
-                >
+
+            <div
+                className='flex flex-row gap-2 !absolute right-8 w-fit px-4 py-2 rounded-md z-40'
+            >
+                {(hasWon || hasLost) && (
                     <div
                         onClick={() => restartGame()}
                         className='bg-[var(--wordle-green)] text-[var(--wordle-text)] px-4 py-2 w-fit rounded-md cursor-pointer flex items-center justify-center transition-transform hover:scale-110'
                     >
                         ⟲
                     </div>
+                )}
 
-                    <div
-                        onClick={() => engine.endGame()}
-                        className='bg-[var(--wordle-lightgray)] text-[var(--wordle-text)] px-4 py-2 w-fit rounded-md cursor-pointer transition-transform hover:scale-110'
-                    >
-                        LEAVE
-                    </div>
+                <div
+                    onClick={() => engine.endGame()}
+                    className='bg-[var(--wordle-lightgray)] text-[var(--wordle-text)] px-4 py-2 w-fit rounded-md cursor-pointer transition-transform hover:scale-110'
+                >
+                    LEAVE
                 </div>
-            )}
+            </div>
+
 
             <div
                 className='flex flex-col gap-2 items-center justify-center'

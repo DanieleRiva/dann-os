@@ -1,12 +1,5 @@
 import { SceneManager } from "./SceneManager";
 
-type Color =
-    'backgroundColor'
-    | 'textColor'
-    | 'grayColor'
-    | 'yellowColor'
-    | 'greenColor';
-
 export type Lang =
     'en'
     | 'it';
@@ -25,13 +18,6 @@ export type KEY = typeof KEYS[number];
 export type LetterStatus = 'absent' | 'present' | 'correct';
 
 export class Engine {
-    public colors: Record<Color, string> = {
-        'backgroundColor': 'bg-[#121213]',
-        'textColor': 'text-[#ffffff]',
-        'grayColor': 'bg-[#3a3a3c]',
-        'yellowColor': 'bg-[#b59f3b]',
-        'greenColor': 'bg-[#538d4e]',
-    }
     public keys: Partial<Record<KEY, LetterStatus>> = {}
     public sceneManager: SceneManager;
     private difficulty: number;

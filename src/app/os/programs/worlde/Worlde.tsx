@@ -2,7 +2,6 @@ import Window from "@/app/components/window"
 import { WindowInstance } from "@/app/utils/interfaces"
 import { useEffect, useState } from "react"
 import { Engine } from './core/Engine'
-import clsx from 'clsx';
 import { SceneId } from './core/SceneManager';
 
 const Wordle = ({ instance }: { instance: WindowInstance }) => {
@@ -40,12 +39,7 @@ const Wordle = ({ instance }: { instance: WindowInstance }) => {
             canFullscreen
         >
             <div
-                className={
-                    clsx(
-                        'w-full h-full',
-                        engine?.colors.backgroundColor,
-                        engine?.colors.textColor
-                    )}
+                className='w-full h-full bg-[var(--wordle-bg)] text-[var(--wordle-text)]'
             >
                 <CurrentScene engine={engine} />
             </div>

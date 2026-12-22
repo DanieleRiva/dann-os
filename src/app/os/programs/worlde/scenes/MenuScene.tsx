@@ -28,9 +28,9 @@ const MenuScene = ({ engine }: MenuSceneProps) => {
             </h1>
 
             <div className="flex flex-col gap-6">
-                <Button engine={engine} flag='🇬🇧' text='Play' startGame={() => startGame('en')} />
+                <Button flag='🇬🇧' text='Play' action={() => startGame('en')} />
 
-                <Button engine={engine} flag='🇮🇹' text='Play' startGame={() => startGame('it')} />
+                <Button flag='🇮🇹' text='Play' action={() => startGame('it')} />
 
                 <SettingsSliders engine={engine} />
             </div>
