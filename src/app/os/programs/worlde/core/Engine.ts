@@ -75,6 +75,8 @@ export class Engine {
     }
 
     public endGame() {
+        this.difficulty = 3;
+        this.letters = 5;
         this.sceneManager.changeScene('menu');
     }
 
@@ -132,12 +134,16 @@ export class Engine {
             counter++;
         });
 
+        let remainingLetters = wordForYellow.split('');
         for (let i = 0; i < this.letters; i++) {
             if (correctIndeces.includes(i)) continue;
 
-            if (wordForYellow.includes(currentString[i])) {
+            const index = remainingLetters.indexOf(currentString[i]);
+
+            if (index !== -1) {
                 status[i] = 'present';
                 presentIndeces.push(i);
+                remainingLetters.splice(index, 1);
             }
         }
 

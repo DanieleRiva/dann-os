@@ -53,7 +53,7 @@ const GameScene = ({ engine }: GameSceneProps) => {
             }
         } else if (key === 'BACKSPACE') {
             setCurrentString((prev) => prev.substring(0, prev.length - 1));
-        } else if (currentString.length < engine.getLetters()) {
+        } else {
             setCurrentString((prev) => prev += key);
         }
     }
