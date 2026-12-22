@@ -6,23 +6,34 @@ interface GameSceneProps {
     engine: Engine
 }
 
+type trophies =
+    'phenomenal'
+    | 'genius'
+    | 'impressive'
+    | 'nice'
+    | 'phew'
+
 const GameScene = ({ engine }: GameSceneProps) => {
     const cols = engine.getLetters();
     const rows = engine.getAttempts();
 
     const isKey = (k: string): k is KEY => (KEYS as readonly string[]).includes(k)
 
+    const [canWrite, setCanWrite] = useState(true);
+
     const [currentString, setCurrentString] = useState("");
     const [guesses, setGuesses] = useState<string[]>([]);
     const [toast, setToast] = useState<string | null>("");
     const [results, setResults] = useState<LetterStatus[][]>([]);
+    const [hasWon, setHasWon] = useState(false);
+    const [hasLost, setHasLost] = useState(false);
 
     const keyDown = (e: KeyboardEvent) => {
         handleKey(e.key.toUpperCase().toString());
     }
 
     const handleKey = (key: string) => {
-        if (!isKey(key)) return;
+        if (!isKey(key) || !canWrite) return;
 
         if (key === 'ENTER') {
             const result = engine.checkCurrentString(currentString);
@@ -55,6 +66,49 @@ const GameScene = ({ engine }: GameSceneProps) => {
         return () => clearTimeout(timer);
     }, [toast]);
 
+    useEffect(() => {
+        if (!results || results.length === 0) return;
+
+        const lastResult = results[results.length - 1];
+
+        if (lastResult.every((guess) => guess === 'correct')) {
+            setHasWon(true);
+            setCanWrite(false);
+
+            const n = guesses.length;
+            switch (n) {
+                case 1:
+                    setToast('Genius!');
+                    break;
+                case 2:
+                    setToast('Impressive!');
+                    break;
+                case guesses.length:
+                    setToast('Phew!');
+                    break;
+                default:
+                    setToast('Nice!');
+                    break;
+            }
+        } else if (guesses.length === rows) {
+            setHasLost(true);
+            setCanWrite(false);
+
+            setToast(engine.getHiddenWord);
+        }
+    }, [results, guesses]);
+
+    function restartGame() {
+        setCurrentString('');
+        setGuesses([]);
+        setCanWrite(true);
+        setHasLost(false);
+        setHasWon(false);
+        setResults([]);
+
+        engine.startGame(engine.getLanguage());
+    }
+
     const getCellBackground = (cellStatus: LetterStatus) => {
         if (cellStatus === 'absent') return 'var(--wordle-gray)';
         if (cellStatus === 'present') return 'var(--wordle-yellow)';
@@ -62,10 +116,30 @@ const GameScene = ({ engine }: GameSceneProps) => {
     }
 
     return (
-        <div className='w-full h-full flex flex-col gap-4 items-center p-8'>
+        <div className='w-full h-full flex flex-col gap-4 items-center p-8 relative'>
             {toast && (
                 <div className='fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-md bg-[var(--wordle-text)] px-4 py-3 font-bold text-[var(--wordle-bg)] shadow-lg'>
                     {toast}
+                </div>
+            )}
+
+            {(hasWon || hasLost) && (
+                <div
+                    className='flex flex-row gap-2 !absolute right-32 w-fit px-4 py-2 rounded-md z-40'
+                >
+                    <div
+                        onClick={() => restartGame()}
+                        className='bg-[var(--wordle-green)] text-[var(--wordle-text)] px-4 py-2 w-fit rounded-md cursor-pointer flex items-center justify-center transition-transform hover:scale-110'
+                    >
+                        ⟲
+                    </div>
+
+                    <div
+                        onClick={() => engine.endGame()}
+                        className='bg-[var(--wordle-lightgray)] text-[var(--wordle-text)] px-4 py-2 w-fit rounded-md cursor-pointer transition-transform hover:scale-110'
+                    >
+                        LEAVE
+                    </div>
                 </div>
             )}
 
@@ -97,10 +171,11 @@ const GameScene = ({ engine }: GameSceneProps) => {
                                     key={colIndex}
                                     className='
                                         aspect-square border-2 border-[var(--wordle-gray)]
-                                        flex items-center justify-center font-bold text-2xl flex-1 transition-all
+                                        flex items-center justify-center font-bold text-2xl flex-1 transition-all duration-300 hover:scale-110
                                     '
                                     style={{
-                                        backgroundColor: getCellBackground(cellStatus)
+                                        backgroundColor: getCellBackground(cellStatus),
+                                        border: getCellBackground(cellStatus)
                                     }}
                                 >
                                     {currentLetter}

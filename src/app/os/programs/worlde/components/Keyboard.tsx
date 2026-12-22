@@ -46,7 +46,7 @@ const Keyboard = ({ onKey, statuses = {} }: KeyboardProps) => (
                             onClick={() => onKey(key)}
                             className={clsx(
                                 'h-[var(--key)] shrink-0 flex items-center justify-center rounded-sm',
-                                'font-bold text-[var(--wordle-text)] cursor-pointer select-none active:brightness-150',
+                                'font-bold text-[var(--wordle-text)] cursor-pointer select-none hover:brightness-125 transition-all duration-200 active:scale-80',
                                 isSpecial ? 'w-[calc(var(--key)*1.5+3px)] text-xs' : 'w-[var(--key)] text-xl',
                                 status ? STATUS_BG[status] : 'bg-[var(--wordle-lightgray)]',
                             )}

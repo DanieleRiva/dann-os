@@ -60,6 +60,10 @@ export class Engine {
     public init() {
     }
 
+    public getHiddenWord() {
+        return this.hiddenWord;
+    }
+
     public setDifficulty(difficulty: number) {
         if (difficulty < 1 || difficulty > 5) return false;
 
@@ -82,6 +86,10 @@ export class Engine {
 
         if (this.words)
             this.sceneManager.changeScene('game');
+    }
+
+    public endGame() {
+        this.sceneManager.changeScene('menu');
     }
 
     private async fetchWordsDatabase() {
@@ -126,8 +134,6 @@ export class Engine {
             if (currentString[i] === this.hiddenWord[i]) {
                 status[i] = 'correct';
                 correctIndeces.push(i);
-
-                console.log(`${this.hiddenWord[i]} -> correct`);
             }
         }
 
@@ -140,16 +146,12 @@ export class Engine {
             counter++;
         });
 
-        console.log("Word after removing correct letters: " + wordForYellow);
-
         for (let i = 0; i < this.letters; i++) {
             if (correctIndeces.includes(i)) continue;
 
             if (wordForYellow.includes(currentString[i])) {
                 status[i] = 'present';
                 presentIndeces.push(i);
-
-                console.log(`${currentString[i]} -> present`);
             }
         }
 
