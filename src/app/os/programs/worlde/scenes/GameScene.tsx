@@ -1,17 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { Engine, KEY, KEYS, LetterStatus } from '../core/Engine'
-import Keyboard from '../components/Keyboard'
+import Keyboard, { Key } from '../components/Keyboard'
 
 interface GameSceneProps {
     engine: Engine
 }
-
-type trophies =
-    'phenomenal'
-    | 'genius'
-    | 'impressive'
-    | 'nice'
-    | 'phew'
 
 const GameScene = ({ engine }: GameSceneProps) => {
     const cols = engine.getLetters();
@@ -27,6 +20,7 @@ const GameScene = ({ engine }: GameSceneProps) => {
     const [results, setResults] = useState<LetterStatus[][]>([]);
     const [hasWon, setHasWon] = useState(false);
     const [hasLost, setHasLost] = useState(false);
+    const [statuses, setStatuses] = useState<Partial<Record<Key, LetterStatus>>>({});
 
     const keyDown = (e: KeyboardEvent) => {
         handleKey(e.key.toUpperCase().toString());
@@ -44,6 +38,20 @@ const GameScene = ({ engine }: GameSceneProps) => {
             } else {
                 setGuesses((prev) => [...prev, currentString]);
                 setResults((prev) => [...prev, result]);
+
+                let counter = 0;
+                result.forEach((status, counter) => {
+                    const key = currentString[counter];
+
+                    setStatuses(prev => ({
+                        ...prev,
+                        [key]: status,
+                    }));
+                    console.log(currentString[counter]);
+
+                    counter++;
+                });
+
                 setCurrentString('');
             }
         } else if (key === 'BACKSPACE') {
@@ -94,7 +102,7 @@ const GameScene = ({ engine }: GameSceneProps) => {
             setHasLost(true);
             setCanWrite(false);
 
-            setToast(engine.getHiddenWord);
+            setToast(engine.getHiddenWord());
         }
     }, [results, guesses]);
 
@@ -190,7 +198,7 @@ const GameScene = ({ engine }: GameSceneProps) => {
             </div>
 
             <div className='flex-1 min-h-0 w-full [container-type:size]'>
-                <Keyboard onKey={(key) => handleKey(key)} />
+                <Keyboard onKey={(key) => handleKey(key)} statuses={statuses} />
             </div>
 
         </div>
