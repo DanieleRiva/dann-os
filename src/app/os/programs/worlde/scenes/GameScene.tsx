@@ -9,9 +9,11 @@ interface GameSceneProps {
 const GameScene = ({ engine }: GameSceneProps) => {
     const cols = engine.getLetters();
     const rows = engine.getAttempts();
+
     const isKey = (k: string): k is KEY => (KEYS as readonly string[]).includes(k)
 
     const [currentString, setCurrentString] = useState("");
+    const [guesses, setGuesses] = useState<string[]>([]);
     const [toast, setToast] = useState<string | null>("");
     const [results, setResults] = useState<LetterStatus[][]>([]);
 
@@ -29,8 +31,9 @@ const GameScene = ({ engine }: GameSceneProps) => {
                 if (result === 'notFound') setToast("Not in word list!");
                 if (result === 'short') setToast("Not enough letters!");
             } else {
+                setGuesses((prev) => [...prev, currentString]);
                 setResults((prev) => [...prev, result]);
-                console.log(result);
+                setCurrentString('');
             }
         } else if (key === 'BACKSPACE') {
             setCurrentString((prev) => prev.substring(0, prev.length - 1));
@@ -48,9 +51,15 @@ const GameScene = ({ engine }: GameSceneProps) => {
     useEffect(() => {
         if (!toast) return;
         const timer = setTimeout(() => setToast(null), 3000);
-        
+
         return () => clearTimeout(timer);
     }, [toast]);
+
+    const getCellBackground = (cellStatus: LetterStatus) => {
+        if (cellStatus === 'absent') return 'var(--wordle-gray)';
+        if (cellStatus === 'present') return 'var(--wordle-yellow)';
+        if (cellStatus === 'correct') return 'var(--wordle-green)';
+    }
 
     return (
         <div className='w-full h-full flex flex-col gap-4 items-center p-8'>
@@ -61,19 +70,44 @@ const GameScene = ({ engine }: GameSceneProps) => {
             )}
 
             <div
-                className='grid gap-2'
+                className='flex flex-col gap-2 items-center justify-center'
                 style={{
-                    gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-                    width: `min(100%, 400px, 52dvh * ${cols / rows})`,
+                    width: `min(100%, 400px, 52dvh * ${cols / rows})`
                 }}
             >
-                {Array.from({ length: cols * rows }).map((_, i) => (
+                {Array.from({ length: rows }).map((_, rowIndex) => (
                     <div
-                        key={i}
-                        className='aspect-square border-2 border-[var(--wordle-gray)] 
-                        flex items-center justify-center font-bold text-2xl'
+                        key={rowIndex}
+                        className='flex flex-row gap-2 w-full'
                     >
-                        {currentString[i]}
+                        {Array.from({ length: cols }).map((_, colIndex) => {
+                            const cellStatus = results[rowIndex]?.[colIndex];
+
+                            const currentLetter =
+                                rowIndex < guesses.length ?
+                                    guesses[rowIndex]?.[colIndex]
+                                    :
+                                    rowIndex === guesses.length ?
+                                        currentString[colIndex]
+                                        :
+                                        '';
+
+                            return (
+                                <div
+                                    key={colIndex}
+                                    className='
+                                        aspect-square border-2 border-[var(--wordle-gray)]
+                                        flex items-center justify-center font-bold text-2xl flex-1 transition-all
+                                    '
+                                    style={{
+                                        backgroundColor: getCellBackground(cellStatus)
+                                    }}
+                                >
+                                    {currentLetter}
+                                </div>
+                            )
+                        })}
+
                     </div>
                 ))}
             </div>

@@ -40,7 +40,6 @@ export class Engine {
     private lang: Lang;
     private hiddenWord: string;
     private words: string[];
-    private currentWord: string;
 
     public getLetters() { return this.letters; }
     public getAttempts() { return this.attempts; }
@@ -56,7 +55,6 @@ export class Engine {
 
         this.hiddenWord = '';
         this.words = [];
-        this.currentWord = '';
     }
 
     public init() {
@@ -79,7 +77,6 @@ export class Engine {
         this.lang = lang;
         this.words = await this.fetchWordsDatabase();
         this.hiddenWord = await this.fetchRandomWord();
-        this.currentWord = this.hiddenWord;
         console.log(this.hiddenWord);
         this.keys = {};
 
@@ -118,57 +115,49 @@ export class Engine {
 
     public checkCurrentString(currentString: string): WordError | LetterStatus[] {
         const status: LetterStatus[] = [];
-        const checkedIndeces: number[] = [];
+        const correctIndeces: number[] = [];
+        const presentIndeces: number[] = [];
+        let wordForYellow: string = this.hiddenWord;
 
         if (currentString.length < this.hiddenWord.length) return 'short';
         if (!this.words.includes(currentString)) return 'notFound';
 
-        console.log(this.currentWord);
-
         for (let i = 0; i < this.letters; i++) {
-            if (currentString[i] === this.currentWord[i]) {
+            if (currentString[i] === this.hiddenWord[i]) {
                 status[i] = 'correct';
-                checkedIndeces.push(i);
+                correctIndeces.push(i);
 
-                console.log(`Green: ${i}`);
+                console.log(`${this.hiddenWord[i]} -> correct`);
             }
         }
 
-        console.log(this.currentWord);
-
-        console.log(checkedIndeces);
         let counter = 0;
-        checkedIndeces.forEach((index) => {
+        correctIndeces.forEach((index) => {
             index -= counter;
-            console.log(index);
-            console.log(this.currentWord);
 
-            if (index > this.currentWord.length - 1 || index < 0) return '';
-            this.currentWord = this.currentWord.slice(0, index) + this.currentWord.slice(index + 1);
-            counter--;
+            if (index > wordForYellow.length - 1 || index < 0) return '';
+            wordForYellow = wordForYellow.slice(0, index) + wordForYellow.slice(index + 1);
+            counter++;
         });
 
-        console.log(this.currentWord);
-        console.log('\n\n');
+        console.log("Word after removing correct letters: " + wordForYellow);
 
         for (let i = 0; i < this.letters; i++) {
-            console.log(`${i} -> ${currentString[i]}`);
-            if (checkedIndeces.includes(i)) break;
-            console.log(`${i} -> ${currentString[i]}`);
+            if (correctIndeces.includes(i)) continue;
 
-            if (this.currentWord.includes(currentString[i])) {
+            if (wordForYellow.includes(currentString[i])) {
                 status[i] = 'present';
-                // checkedIndeces.push(i);
+                presentIndeces.push(i);
 
-                console.log(`Yellow: ${i}`);
+                console.log(`${currentString[i]} -> present`);
             }
         }
 
-        /* checkedIndeces.forEach((index) => {
-            this.currentWord = this.removeLetter(this.currentWord, index);
-        }); */
+        for (let i = 0; i < this.letters; i++) {
+            if (correctIndeces.includes(i) || presentIndeces.includes(i)) continue;
 
-        console.log("Wewewe: " + this.currentWord);
+            status[i] = 'absent';
+        }
 
         return status;
     }
