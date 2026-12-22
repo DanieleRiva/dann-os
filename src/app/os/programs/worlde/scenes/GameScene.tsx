@@ -39,7 +39,6 @@ const GameScene = ({ engine }: GameSceneProps) => {
                 setGuesses((prev) => [...prev, currentString]);
                 setResults((prev) => [...prev, result]);
 
-                let counter = 0;
                 result.forEach((status, counter) => {
                     const key = currentString[counter];
 
@@ -48,8 +47,6 @@ const GameScene = ({ engine }: GameSceneProps) => {
                         [key]: status,
                     }));
                     console.log(currentString[counter]);
-
-                    counter++;
                 });
 
                 setCurrentString('');
@@ -113,6 +110,7 @@ const GameScene = ({ engine }: GameSceneProps) => {
         setHasLost(false);
         setHasWon(false);
         setResults([]);
+        setStatuses({});
 
         engine.startGame(engine.getLanguage());
     }
